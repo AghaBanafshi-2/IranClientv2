@@ -137,8 +137,20 @@ jobs:
 
       - name: Install dependencies
         run: |
-          apt-get update -qq
-          apt-get install -y -qq libtinfo5 python3-pip
+          # cimg/android runs as an unprivileged user on GitHub Actions.
+          if command -v sudo >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libtinfo5 python3-pip
+          elif [ "$(id -u)" -eq 0 ]; then
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libtinfo5 python3-pip
+          else
+            echo "::error::Cannot install dependencies: neither root nor sudo is available."
+            exit 1
+          fi
+          command -v python3
+          command -v pip3
+          dpkg-query -W -f='${Status} ${Version}\n' libtinfo5 python3-pip
 
       - name: Download GeoLite2 database
         env:
