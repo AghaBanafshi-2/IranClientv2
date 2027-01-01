@@ -56,7 +56,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Accepts URIs in the form of "shirokhorshid://settings" -->
+                <!-- Accepts URIs in the form of "iranvpn://settings" -->
                 <data
                     android:scheme="iranvpn"
                     android:host="settings" />
@@ -256,7 +256,7 @@
             android:name=".log.LoggingContentProvider"
             android:exported="false"
             android:process=":LoggingContentProvider"
-            android:authorities="com.shirokhorshid.vpn.LoggingContentProvider" />
+            android:authorities="com.iranvpn.app.LoggingContentProvider" />
         <!-- PsiphonUpdateReceiver receives intents that trigger upgrade checking. -->
         <receiver android:name=".PsiphonUpdateReceiver"
             android:exported="false">
@@ -286,7 +286,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.shirokhorshid.vpn.UpgradeFileProvider"
+            android:authorities="com.iranvpn.app.UpgradeFileProvider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
