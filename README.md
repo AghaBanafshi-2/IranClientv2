@@ -1,4 +1,4 @@
-# Shir o Khorshid
+# IRAN VPN 🇮🇷 
 
 An unofficial, independently maintained build of the [Psiphon](https://psiphon.ca) open-source Android client.
 
