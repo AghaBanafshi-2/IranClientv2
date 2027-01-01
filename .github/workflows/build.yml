@@ -165,12 +165,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libtinfo5 python3-pip
 
-      - name: Download GeoLite2 database
-        run: |
-          curl -sL "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=${{ secrets.MAXMIND_LICENSE_KEY }}&suffix=tar.gz" \
-            | tar xz --strip-components=1 --wildcards '*/GeoLite2-Country.mmdb'
-          mv GeoLite2-Country.mmdb app/src/main/assets/GeoLite2-Country.mmdb
-
       - name: Fetch extra entries
         continue-on-error: true
         uses: actions/checkout@v4
@@ -179,36 +173,33 @@ jobs:
           token: ${{ secrets.DATA_REPO_TOKEN }}
           path: extra-data
 
-      - name: Fetch server entries
-        run: |
-          pip3 install cryptography --quiet
-          printenv FETCH_SCRIPT > fetch_server_list.py
-          SERVER_ENTRIES_OUTPUT=server_entries.fetched.txt python3 fetch_server_list.py
-          rm fetch_server_list.py
-
-          if [ ! -s server_entries.fetched.txt ]; then
-            echo "::error::no live server entries were fetched"
-            exit 1
-          fi
-
-          # Optional extras, appended after the live ones so live keeps dial
-          # priority. Absent in a plain checkout, so this must not be fatal.
-          EXTRA=""
-          for f in extra-data/extra_1.txt extra-data/extra_2.txt; do
-            if [ -s "$f" ]; then
-              EXTRA="$EXTRA $f"
-            fi
-          done
-
-          # shellcheck disable=SC2086  # word splitting of EXTRA is intended
-          cat server_entries.fetched.txt $EXTRA \
-            | awk '!seen[$0]++' > server_entries.txt
-
-          echo "server entries: $(wc -l < server_entries.txt)"
+      - name: Prepare optional embedded server entries
         env:
           FETCH_SCRIPT: ${{ secrets.FETCH_SERVER_LIST_SCRIPT }}
           PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY }}
           PSIPHON_REMOTE_SERVER_LIST_URLS_JSON: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_URLS_JSON }}
+        run: |
+          set -e
+          : > server_entries.fetched.txt
+
+          if [ -n "$FETCH_SCRIPT" ]; then
+            echo "Fetching embedded server entries using the configured fetch script"
+            pip3 install --quiet cryptography
+            printf '%s\\n' "$FETCH_SCRIPT" > fetch_server_list.py
+            SERVER_ENTRIES_OUTPUT=server_entries.fetched.txt python3 fetch_server_list.py
+            rm -f fetch_server_list.py
+          else
+            echo "::notice::No fetch script configured; runtime remote discovery will be used if valid network settings are supplied."
+          fi
+
+          EXTRA=""
+          for f in extra-data/extra_1.txt extra-data/extra_2.txt; do
+            [ ! -s "$f" ] || EXTRA="$EXTRA $f"
+          done
+
+          # shellcheck disable=SC2086
+          cat server_entries.fetched.txt $EXTRA | awk 'NF && !seen[$0]++' > server_entries.txt
+          echo "Prepared $(wc -l < server_entries.txt) embedded server entries"
 
       - name: Set up signing
         run: |
@@ -249,6 +240,19 @@ jobs:
 
       - name: Build APK
         run: |
+          set -e
+          test -n "$PSIPHON_PROPAGATION_CHANNEL_ID" || { echo "::error::Missing PSIPHON_PROPAGATION_CHANNEL_ID. Add the network-issued value in GitHub Actions Secrets."; exit 1; }
+          test -n "$PSIPHON_SPONSOR_ID" || { echo "::error::Missing PSIPHON_SPONSOR_ID. Add the network-issued value in GitHub Actions Secrets."; exit 1; }
+
+          if [ -s server_entries.txt ]; then
+            test -n "$PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY" || { echo "::error::Embedded entries exist but PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY is missing."; exit 1; }
+          else
+            test -n "$PSIPHON_REMOTE_SERVER_LIST_URLS_JSON" || { echo "::error::No embedded entries or remote server-list URLs configured."; exit 1; }
+            test -n "$PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY" || { echo "::error::Remote server-list signature key is missing."; exit 1; }
+            test -n "$PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY" || { echo "::error::Server-entry signature key is missing."; exit 1; }
+            test -n "$PSIPHON_SERVER_ENTRY_EXCHANGE_OBFUSCATION_KEY" || { echo "::error::Server-entry exchange obfuscation key is missing."; exit 1; }
+          fi
+
           export PSIPHON_EMBEDDED_SERVER_LIST_FILE=server_entries.txt
           export APP_VERSION_NAME=${{ steps.version.outputs.calver }}
           export APP_VERSION_RUN=${{ github.run_number }}
