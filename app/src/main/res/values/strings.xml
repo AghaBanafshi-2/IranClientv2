@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">iran vpn</string>
+    <string name="app_name">IranClient</string>
     <string name="clear_logs">Clear Logs</string>
-    <string name="StatusActivity.VpnRevokedTitle">iran vpn VPN has stopped</string>
+    <string name="StatusActivity.VpnRevokedTitle">IranClient VPN has stopped</string>
     <string name="StatusActivity.VpnRevokedMessage">The VPN has been disconnected by you or by another app. Multiple VPN apps cannot be running at the same time. Check if another VPN app is installed and is running.</string>
-    <string name="StatusActivity.VpnPromptCancelledTitle">iran vpn VPN cannot start</string>
+    <string name="StatusActivity.VpnPromptCancelledTitle">IranClient VPN cannot start</string>
     <string name="StatusActivity.VpnPromptCancelledMessage">Cannot start the VPN. Multiple VPN apps cannot be running at the same time. Check if another VPN app is installed and is set to Always-on.</string>
     <string name="selected_region_currently_not_available">Selected region is currently not available, please select another region.</string>
     <string name="ads_consent_preference_category_title">Advertising personalization</string>
@@ -32,11 +32,11 @@
     <!-- "Selected region is not available" notification title -->
     <string name="notification_title_region_not_available">Selected region is not available</string>
     <!-- Message shown in notification informing the user that selected region is not currently available -->
-    <string name="notification_text_region_not_available">Please open iran vpn and select another region.</string>
+    <string name="notification_text_region_not_available">Please open IranClient and select another region.</string>
     <!-- "VPN stopped" notification title -->
-    <string name="notification_title_vpn_revoked">iran vpn VPN has stopped</string>
+    <string name="notification_title_vpn_revoked">IranClient VPN has stopped</string>
     <!-- Message shown in notification informing the user that VPN has been disconnected by another app or revoked by the user -->
-    <string name="notification_text_vpn_revoked">iran vpn VPN has been disconnected by you or by another app.</string>
+    <string name="notification_text_vpn_revoked">IranClient VPN has been disconnected by you or by another app.</string>
     <!-- Description for an app icon image -->
     <string name="description_app_icon">App Icon</string>
     <string name="bad_vpn_exclusion_setting_alert_title">Invalid VPN setting</string>
@@ -62,7 +62,7 @@
     <!-- "Upstream proxy error" notification title -->
     <string name="notification_title_upstream_proxy_error">Upstream proxy error</string>
     <!-- "Upstream proxy error" notification text -->
-    <string name="notification_text_upstream_proxy_error">Please open iran vpn and check proxy settings.</string>
+    <string name="notification_text_upstream_proxy_error">Please open IranClient and check proxy settings.</string>
     <!-- "Upstream proxy error" alert dialog title -->
     <string name="upstream_proxy_error_alert_title">Proxy Error</string>
     <!-- "Upstream proxy error" alert dialog message -->
@@ -78,7 +78,7 @@
     <string name="vpn_data_collection_disclosure_top">%s uses the Android VPN service to provide you with uncensored access to Internet content. We collect, aggregate, and store the following information:</string>
 
     <!-- Data collection disclosure list item -->
-    <string name="vpn_data_collection_disclosure_bp1">Your city, country, ISP, and optionally, approximate location. The city, country, and ISP are derived from the IP address that you connect to our servers from, and the IP address itself is never logged. This data is collected for usage and performance statistics and service health purposes.</string>>
+    <string name="vpn_data_collection_disclosure_bp1">Your city, country, ISP, and optionally, approximate location. The city, country, and ISP are derived from the IP address that you connect to our servers from, and the IP address itself is never logged. This data is collected for usage and performance statistics and service health purposes.</string>
 
     <!-- Data collection disclosure list item -->
     <string name="vpn_data_collection_disclosure_bp3">Your PsiCash account username, password, and optionally, email.</string>
@@ -150,7 +150,7 @@
     <string name="psiphon_bump_help_1">If you are having trouble connecting to a server, find a friend who has successfully connected and share their connection information using NFC.</string>
 
     <!-- NFC connection exchange onboarding / tutorial slide text -->
-    <string name="psiphon_bump_help_2">Make sure that iran vpn is open and connected and the NFC Bump icon is showing in the app bar on the other device.</string>
+    <string name="psiphon_bump_help_2">Make sure that IranClient is open and connected and the NFC Bump icon is showing in the app bar on the other device.</string>
 
     <!-- NFC connection exchange onboarding / tutorial slide text -->
     <string name="psiphon_bump_help_3">With the NFC Bump dialog open on your device and the app open and connected on the other device, place your devices back to back to initiate a connection information data transfer.</string>
@@ -177,9 +177,9 @@
     <string name="preference_category_stealth_title">Appearance</string>
     <string name="preference_disguise_identity_title">App icon</string>
     <string name="preference_disguise_identity_summary">Change the app icon, or disguise the app as another app</string>
-    <string name="disguise_identity_default">iran vpn (default)</string>
-    <string name="disguise_identity_emblem">iran vpn (emblem)</string>
-    <string name="disguise_identity_1819">iran vpn (1819)</string>
+    <string name="disguise_identity_default">IranClient (default)</string>
+    <string name="disguise_identity_emblem">IranClient (emblem)</string>
+    <string name="disguise_identity_1819">IranClient (1819)</string>
 
     <string name="disguise_name_calculator">Calculator</string>
     <string name="disguise_name_weather">Weather</string>
@@ -340,13 +340,13 @@
     <string name="stats_peaks">Peak received %1$s, peak sent %2$s</string>
 
     <string name="update_available">Update available</string>
-    <string name="update_message">iran vpn %1$s is available on GitHub. You can also download it later from %2$s.</string>
+    <string name="update_message">IranClient %1$s is available on GitHub. You can also download it later from %2$s.</string>
     <string name="update_download">Download update</string>
     <string name="update_later">Later</string>
     <string name="update_version">Version %1$s · GitHub</string>
     <string name="update_downloading">Downloading update…</string>
     <string name="update_ready">Update ready</string>
-    <string name="update_ready_message">iran vpn %1$s is ready to install. You can also install it later from %2$s.</string>
+    <string name="update_ready_message">IranClient %1$s is ready to install. You can also install it later from %2$s.</string>
     <string name="update_install">Install update</string>
     <string name="update_install_failed">Couldn’t open the Android installer.</string>
     <string name="update_missing">Update file missing. Download the update again.</string>
