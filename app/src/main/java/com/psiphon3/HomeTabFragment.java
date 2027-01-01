@@ -454,21 +454,10 @@ public class HomeTabFragment extends Fragment {
      * The icon can change in Options while Home is paused, so this runs on every resume.
      */
     private void applyEmblemArt() {
-        if (statusViewImage == null) {
-            return;
-        }
-        boolean ribbon = DisguiseManager.IDENTITY_1819.equals(
-                DisguiseManager.getCurrentIdentity(requireContext()));
-        statusViewImage.setImageResource(ribbon ? R.drawable.home_emblem_1819 : R.drawable.lion_and_sun);
-        ViewGroup.LayoutParams lp = statusViewImage.getLayoutParams();
-        int width = Math.round((ribbon ? 240 : 184) * getResources().getDisplayMetrics().density);
-        if (lp.width != width) {
-            lp.width = width;
-            statusViewImage.setLayoutParams(lp);
-        }
+        // Use the current Iranian national emblem consistently for every launcher identity.
+        statusViewImage.setImageResource(R.drawable.iran_emblem);
     }
 
-    /** Grey and faint when off, gold at 60% while connecting, full gold when connected. */
     private void renderEmblem() {
         if (uiState == UiState.CONNECTED) {
             statusViewImage.clearColorFilter();
