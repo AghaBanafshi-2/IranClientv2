@@ -71,7 +71,7 @@
         <activity-alias
             android:name=".LauncherDefault"
             android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/iran_emblem"
             android:roundIcon="@drawable/iran_emblem"
             android:targetActivity=".MainActivity"
             android:exported="true"
