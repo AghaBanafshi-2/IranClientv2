@@ -229,8 +229,18 @@ jobs:
           PSIPHON_DATA_COLLECTION_INFO_URL: ${{ secrets.PSIPHON_DATA_COLLECTION_INFO_URL }}
           PSIPHON_CONDUIT_COMPARTMENT_ID: ${{ secrets.PSIPHON_CONDUIT_COMPARTMENT_ID }}
         run: |
-          test -n "$PSIPHON_PROPAGATION_CHANNEL_ID" || { echo "::error::PSIPHON_PROPAGATION_CHANNEL_ID secret is missing"; exit 1; }
-          test -n "$PSIPHON_SPONSOR_ID" || { echo "::error::PSIPHON_SPONSOR_ID secret is missing"; exit 1; }
+          test -n "$PSIPHON_PROPAGATION_CHANNEL_ID" || { echo "::error::Missing PSIPHON_PROPAGATION_CHANNEL_ID. Add the network-issued value in GitHub Actions Secrets."; exit 1; }
+          test -n "$PSIPHON_SPONSOR_ID" || { echo "::error::Missing PSIPHON_SPONSOR_ID. Add the network-issued value in GitHub Actions Secrets."; exit 1; }
+
+          if [ -s server_entries.txt ]; then
+            test -n "$PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY" || { echo "::error::Embedded entries exist but PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY is missing."; exit 1; }
+          else
+            test -n "$PSIPHON_REMOTE_SERVER_LIST_URLS_JSON" || { echo "::error::No embedded entries or remote server-list URLs configured."; exit 1; }
+            test -n "$PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY" || { echo "::error::Remote server-list signature key is missing."; exit 1; }
+            test -n "$PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY" || { echo "::error::Server-entry signature key is missing."; exit 1; }
+            test -n "$PSIPHON_SERVER_ENTRY_EXCHANGE_OBFUSCATION_KEY" || { echo "::error::Server-entry exchange obfuscation key is missing."; exit 1; }
+          fi
+
           export PSIPHON_EMBEDDED_SERVER_LIST_FILE=server_entries.txt
           export APP_VERSION_RUN="$GITHUB_RUN_NUMBER"
           export APP_VERSION_NAME="$(date -u +%Y.%m.%d)"
