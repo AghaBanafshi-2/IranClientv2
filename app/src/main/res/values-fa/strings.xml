@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-  <string name="app_name">ایران وی‌پی‌ان</string>
+  <string name="app_name">ایران‌کلاینت</string>
   <string name="clear_logs">پاک کردن لاگ‌ها</string>
-  <string name="StatusActivity.VpnRevokedTitle">VPN ایران وی‌پی‌ان متوقف شده است</string>
-  <string name="StatusActivity.VpnRevokedMessage">وی‌پی‌ان ایران وی‌پی‌ان توسط شما یا یک اپ دیگر قطع شد. چندین اپ وی‌پی‌ان نمی‌توانند هم زمان با هم اجرا شوند. بررسی کنید که آیا اپ وی‌پی‌ان دیگری نصب شده و در حال اجرا است.</string>
-  <string name="StatusActivity.VpnPromptCancelledTitle">VPN ایران وی‌پی‌ان نمی‌تواند شروع به کار کند</string>
+  <string name="StatusActivity.VpnRevokedTitle">VPN ایران‌کلاینت متوقف شده است</string>
+  <string name="StatusActivity.VpnRevokedMessage">وی‌پی‌ان ایران‌کلاینت توسط شما یا یک اپ دیگر قطع شد. چندین اپ وی‌پی‌ان نمی‌توانند هم زمان با هم اجرا شوند. بررسی کنید که آیا اپ وی‌پی‌ان دیگری نصب شده و در حال اجرا است.</string>
+  <string name="StatusActivity.VpnPromptCancelledTitle">VPN ایران‌کلاینت نمی‌تواند شروع به کار کند</string>
   <string name="StatusActivity.VpnPromptCancelledMessage">امکان اجرای وی‌پی‌ان وجود ندارد. چندین اپ وی‌پی‌ان نمی‌توانند هم زمان با هم اجرا شوند. بررسی کنید که آیا اپ وی‌پی‌ان دیگری نصب شده و تنظیم شده تا همیشه در حال اجراء باشد.</string>
   <string name="selected_region_currently_not_available">ناحیه‌ی انتخاب شده در حال حاضر در دسترس نیست، لطفا ناحیه‌ی دیگری را انتخاب کنید.</string>
   <string name="ads_consent_preference_category_title">شخصی کردن آگهی‌ها</string>
@@ -162,9 +162,9 @@
   <string name="preference_category_stealth_title">ظاهر</string>
   <string name="preference_disguise_identity_title">آیکون برنامه</string>
   <string name="preference_disguise_identity_summary">تغییر آیکون برنامه، یا پنهان کردن آن به شکل برنامه‌ای دیگر</string>
-  <string name="disguise_identity_default">ایران وی‌پی‌ان (پیش‌فرض)</string>
-  <string name="disguise_identity_emblem">ایران وی‌پی‌ان (نشان)</string>
-  <string name="disguise_identity_1819">ایران وی‌پی‌ان (۱۸۱۹)</string>
+  <string name="disguise_identity_default">ایران‌کلاینت (پیش‌فرض)</string>
+  <string name="disguise_identity_emblem">ایران‌کلاینت (نشان)</string>
+  <string name="disguise_identity_1819">ایران‌کلاینت (۱۸۱۹)</string>
 
   <string name="disguise_name_calculator">ماشین‌حساب</string>
   <string name="disguise_name_weather">هواشناسی</string>
@@ -318,13 +318,13 @@
   <string name="stats_peaks">بیشترین دریافت %1$s، بیشترین ارسال %2$s</string>
 
   <string name="update_available">نسخهٔ جدید آماده است</string>
-  <string name="update_message">نسخهٔ %1$s ایران وی‌پی‌ان در گیت‌هاب منتشر شده است. بعداً هم می‌توانید آن را از بخش «%2$s» دانلود کنید.</string>
+  <string name="update_message">نسخهٔ %1$s ایران‌کلاینت در گیت‌هاب منتشر شده است. بعداً هم می‌توانید آن را از بخش «%2$s» دانلود کنید.</string>
   <string name="update_download">دانلود به‌روزرسانی</string>
   <string name="update_later">بعداً</string>
   <string name="update_version">نسخهٔ %1$s · گیت‌هاب</string>
   <string name="update_downloading">در حال دانلود به‌روزرسانی…</string>
   <string name="update_ready">به‌روزرسانی آمادهٔ نصب است</string>
-  <string name="update_ready_message">نسخهٔ %1$s ایران وی‌پی‌ان دانلود شد. می‌توانید همین حالا یا بعداً از بخش «%2$s» آن را نصب کنید.</string>
+  <string name="update_ready_message">نسخهٔ %1$s ایران‌کلاینت دانلود شد. می‌توانید همین حالا یا بعداً از بخش «%2$s» آن را نصب کنید.</string>
   <string name="update_install">نصب به‌روزرسانی</string>
   <string name="update_install_failed">نصب‌کنندهٔ اندروید باز نشد.</string>
   <string name="update_missing">فایل پیدا نشد. به‌روزرسانی را دوباره دانلود کنید.</string>
