@@ -337,7 +337,7 @@ jobs:
 
       - name: Create release
         run: |
-          APK="ShirOKhorshid-${{ steps.version.outputs.calver }}.apk"
+          APK="iran-vpn-${{ steps.version.outputs.calver }}.apk"
           gh release create "${{ steps.version.outputs.tag }}" \
             "$APK" \
             --repo "${{ github.repository }}" \
