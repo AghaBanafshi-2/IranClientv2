@@ -193,7 +193,7 @@ jobs:
 
       - name: Create temporary signing config for Gradle
         run: |
-          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug-ci.keystore" -storepass android -keypass android -alias debug-ci -dname "CN=CI Debug, OU=Build, O=iran vpn, C=DE" -keyalg RSA -keysize 2048 -validity 3650
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug-ci.keystore" -storepass android -keypass android -alias debug-ci -dname "CN=CI Debug, OU=Build, O=IranClient, C=DE" -keyalg RSA -keysize 2048 -validity 3650
           {
             echo "STORE_FILE=$RUNNER_TEMP/debug-ci.keystore"
             echo "STORE_PASSWORD=android"
@@ -258,7 +258,7 @@ jobs:
 
       - name: Verify APK exists
         run: |
-          APK="app/build/outputs/apk/debug/iran-vpn-debug.apk"
+          APK="app/build/outputs/apk/debug/iranclient-debug.apk"
           test -s "$APK" || { echo "::error::Expected Debug APK not found: $APK"; find app/build/outputs/apk -maxdepth 3 -type f -print || true; exit 1; }
           ls -lh "$APK"
 
@@ -270,7 +270,7 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: iran-vpn-debug
-          path: app/build/outputs/apk/debug/iran-vpn-debug.apk
+          name: iranclient-debug
+          path: app/build/outputs/apk/debug/iranclient-debug.apk
           if-no-files-found: error
           retention-days: 14
