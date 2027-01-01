@@ -37,8 +37,8 @@
         android:hardwareAccelerated="true"
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/ic_launcher_blank"
+        android:roundIcon="@drawable/ic_launcher_blank"
         android:theme="@style/Theme.Psiphon"
         android:supportsRtl="true"
         android:label="@string/app_name"
@@ -56,9 +56,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Accepts URIs in the form of "shirokhorshid://settings" -->
+                <!-- Accepts URIs in the form of "iranvpn://settings" -->
                 <data
-                    android:scheme="shirokhorshid"
+                    android:scheme="iranvpn"
                     android:host="settings" />
             </intent-filter>
         </activity>
@@ -67,12 +67,12 @@
             android:exported="false"
             android:targetActivity="com.psiphon3.MainActivity" />
 
-        <!-- Disguise: Default identity (Shir o Khorshid) -->
+        <!-- Disguise: Default identity (iran vpn) -->
         <activity-alias
             android:name=".LauncherDefault"
             android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="true">
@@ -82,12 +82,12 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Shir o Khorshid with the emblem-only icon (real name, not a disguise) -->
+        <!-- iran vpn with the emblem-only icon (real name, not a disguise) -->
         <activity-alias
             android:name=".LauncherEmblem"
             android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_emblem"
-            android:roundIcon="@mipmap/ic_launcher_emblem"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="false">
@@ -97,12 +97,12 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Shir o Khorshid with the 1819 ribbon icon (real name, not a disguise) -->
+        <!-- iran vpn with the 1819 ribbon icon (real name, not a disguise) -->
         <activity-alias
             android:name=".Launcher1819"
             android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_1819"
-            android:roundIcon="@mipmap/ic_launcher_1819"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="false">
@@ -123,8 +123,8 @@
         <activity-alias
             android:name=".LauncherCalculator"
             android:label="@string/disguise_name_calculator"
-            android:icon="@mipmap/ic_disguise_calculator"
-            android:roundIcon="@mipmap/ic_disguise_calculator"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="false">
@@ -138,8 +138,8 @@
         <activity-alias
             android:name=".LauncherWeather"
             android:label="@string/disguise_name_weather"
-            android:icon="@mipmap/ic_disguise_weather"
-            android:roundIcon="@mipmap/ic_disguise_weather"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="false">
@@ -153,8 +153,8 @@
         <activity-alias
             android:name=".LauncherNotes"
             android:label="@string/disguise_name_notes"
-            android:icon="@mipmap/ic_disguise_notes"
-            android:roundIcon="@mipmap/ic_disguise_notes"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="false">
@@ -168,8 +168,8 @@
         <activity-alias
             android:name=".LauncherClock"
             android:label="@string/disguise_name_clock"
-            android:icon="@mipmap/ic_disguise_clock"
-            android:roundIcon="@mipmap/ic_disguise_clock"
+            android:icon="@drawable/ic_launcher_blank"
+            android:roundIcon="@drawable/ic_launcher_blank"
             android:targetActivity=".MainActivity"
             android:exported="true"
             android:enabled="false">
@@ -256,7 +256,7 @@
             android:name=".log.LoggingContentProvider"
             android:exported="false"
             android:process=":LoggingContentProvider"
-            android:authorities="com.shirokhorshid.vpn.LoggingContentProvider" />
+            android:authorities="com.iranvpn.vpn.LoggingContentProvider" />
         <!-- PsiphonUpdateReceiver receives intents that trigger upgrade checking. -->
         <receiver android:name=".PsiphonUpdateReceiver"
             android:exported="false">
@@ -286,7 +286,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.shirokhorshid.vpn.UpgradeFileProvider"
+            android:authorities="com.iranvpn.vpn.UpgradeFileProvider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
