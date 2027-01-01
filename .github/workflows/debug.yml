@@ -152,15 +152,6 @@ jobs:
           command -v pip3
           dpkg-query -W -f='${Status} ${Version}\n' libtinfo5 python3-pip
 
-      - name: Download GeoLite2 database
-        env:
-          MAXMIND_LICENSE_KEY: ${{ secrets.MAXMIND_LICENSE_KEY }}
-        run: |
-          test -n "$MAXMIND_LICENSE_KEY" || { echo "::error::MAXMIND_LICENSE_KEY secret is missing"; exit 1; }
-          curl -fsSL "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=$MAXMIND_LICENSE_KEY&suffix=tar.gz" | tar xz --strip-components=1 --wildcards '*/GeoLite2-Country.mmdb'
-          mkdir -p app/src/main/assets
-          mv GeoLite2-Country.mmdb app/src/main/assets/GeoLite2-Country.mmdb
-
       - name: Fetch optional extra entries
         continue-on-error: true
         uses: actions/checkout@v4
