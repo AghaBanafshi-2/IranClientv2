@@ -229,16 +229,26 @@ jobs:
           PSIPHON_DATA_COLLECTION_INFO_URL: ${{ secrets.PSIPHON_DATA_COLLECTION_INFO_URL }}
           PSIPHON_CONDUIT_COMPARTMENT_ID: ${{ secrets.PSIPHON_CONDUIT_COMPARTMENT_ID }}
         run: |
-          test -n "$PSIPHON_PROPAGATION_CHANNEL_ID" || { echo "::error::Missing PSIPHON_PROPAGATION_CHANNEL_ID. Add the network-issued value in GitHub Actions Secrets."; exit 1; }
-          test -n "$PSIPHON_SPONSOR_ID" || { echo "::error::Missing PSIPHON_SPONSOR_ID. Add the network-issued value in GitHub Actions Secrets."; exit 1; }
+          # A Debug APK may be compiled without distributor credentials so UI,
+          # startup and non-network code can be tested. These identifiers are
+          # deliberately marked as local-only and do NOT enable Psiphon access.
+          if [ -z "$PSIPHON_PROPAGATION_CHANNEL_ID" ]; then
+            export PSIPHON_PROPAGATION_CHANNEL_ID="local-debug-build-only"
+            echo "::warning::Using a local-only propagation channel placeholder; network access is not configured."
+          fi
+          if [ -z "$PSIPHON_SPONSOR_ID" ]; then
+            export PSIPHON_SPONSOR_ID="local-debug-build-only"
+            echo "::warning::Using a local-only sponsor placeholder; network access is not configured."
+          fi
 
           if [ -s server_entries.txt ]; then
             test -n "$PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY" || { echo "::error::Embedded entries exist but PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY is missing."; exit 1; }
-          else
-            test -n "$PSIPHON_REMOTE_SERVER_LIST_URLS_JSON" || { echo "::error::No embedded entries or remote server-list URLs configured."; exit 1; }
+          elif [ -n "$PSIPHON_REMOTE_SERVER_LIST_URLS_JSON" ]; then
             test -n "$PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY" || { echo "::error::Remote server-list signature key is missing."; exit 1; }
             test -n "$PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY" || { echo "::error::Server-entry signature key is missing."; exit 1; }
             test -n "$PSIPHON_SERVER_ENTRY_EXCHANGE_OBFUSCATION_KEY" || { echo "::error::Server-entry exchange obfuscation key is missing."; exit 1; }
+          else
+            echo "::warning::No valid server list is configured. This Debug APK will build for local testing but cannot connect to Psiphon servers."
           fi
 
           export PSIPHON_EMBEDDED_SERVER_LIST_FILE=server_entries.txt
