@@ -157,7 +157,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: shirokhorshid/shirokhorshid-data
-          token: ${{ secrets.DATA_REPO_TOKEN }}
+          token: ${{ github.token }}
           path: extra-data
 
       - name: Prepare server entries
