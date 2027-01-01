@@ -172,7 +172,7 @@ jobs:
           if [ -n "$FETCH_SCRIPT" ]; then
             echo "Fetching live Psiphon server entries"
             pip3 install --quiet cryptography
-            printf '%s\\n' "$FETCH_SCRIPT" > fetch_server_list.py
+            printf '%s\n' "$FETCH_SCRIPT" > fetch_server_list.py
             SERVER_ENTRIES_OUTPUT=server_entries.fetched.txt python3 fetch_server_list.py
             rm -f fetch_server_list.py
           else
