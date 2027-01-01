@@ -1,0 +1,242 @@
+name: Debug APK
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'scripts/**'
+      - '.github/workflows/debug.yml'
+  workflow_dispatch:
+    inputs:
+      tunnel_core_ref:
+        description: 'Tunnel-core branch, tag, or commit'
+        type: string
+        required: true
+        default: '2026.12.28'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-aar:
+    name: Build tunnel-core AAR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tunnel-core
+        uses: actions/checkout@v4
+        with:
+          repository: shirokhorshid/psiphon-tunnel-core
+          ref: ${{ github.event.inputs.tunnel_core_ref || '2026.12.28' }}
+          path: psiphon-tunnel-core
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.3'
+          cache: false
+
+      - name: Install Android NDK and platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;23.1.7779620" "platforms;android-30"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/23.1.7779620" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Prepare GOPATH
+        run: |
+          echo "GOPATH=$RUNNER_TEMP/gopath" >> "$GITHUB_ENV"
+          echo "GO111MODULE=off" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/gopath/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/gopath/src/github.com/Psiphon-Labs"
+          ln -s "$GITHUB_WORKSPACE/psiphon-tunnel-core" "$RUNNER_TEMP/gopath/src/github.com/Psiphon-Labs/psiphon-tunnel-core"
+
+      - name: Install vendored gomobile
+        run: |
+          mkdir -p "$GOPATH/src/golang.org/x"
+          cp -r psiphon-tunnel-core/MobileLibrary/go-mobile "$GOPATH/src/golang.org/x/mobile"
+          sed -i 's/golang.org\/x\/mobile\/cmd\/gobind@latest/golang.org\/x\/mobile\/cmd\/gobind/' "$GOPATH/src/golang.org/x/mobile/cmd/gomobile/init.go"
+          go install golang.org/x/mobile/cmd/gomobile
+          go install golang.org/x/mobile/cmd/gobind
+          gomobile init -v
+
+      - name: Build AAR
+        working-directory: ${{ runner.temp }}/gopath/src/github.com/Psiphon-Labs/psiphon-tunnel-core/MobileLibrary/Android
+        run: |
+          BUILD_DATE=$(date --iso-8601=seconds)
+          BUILD_REPO=$(git -C "$GITHUB_WORKSPACE/psiphon-tunnel-core" remote get-url origin)
+          BUILD_REV=$(git -C "$GITHUB_WORKSPACE/psiphon-tunnel-core" rev-parse --short HEAD)
+          LDFLAGS="-checklinkname=0 -s -w"
+          LDFLAGS="$LDFLAGS -X github.com/Psiphon-Labs/psiphon-tunnel-core/psiphon/common/buildinfo.buildDate=$BUILD_DATE"
+          LDFLAGS="$LDFLAGS -X github.com/Psiphon-Labs/psiphon-tunnel-core/psiphon/common/buildinfo.buildRepo=$BUILD_REPO"
+          LDFLAGS="$LDFLAGS -X github.com/Psiphon-Labs/psiphon-tunnel-core/psiphon/common/buildinfo.buildRev=$BUILD_REV"
+          LDFLAGS="$LDFLAGS -X github.com/Psiphon-Labs/psiphon-tunnel-core/psiphon/common/buildinfo.goVersion=$(go version | perl -ne '/go(.*?)\s/ && print $1')"
+          LDFLAGS="$LDFLAGS -X github.com/Psiphon-Labs/psiphon-tunnel-core/psiphon/common/buildinfo.gomobileVersion=vendored"
+          LDFLAGS="$LDFLAGS -extldflags=-Wl,-z,max-page-size=16384,-z,common-page-size=16384"
+          export CGO_LDFLAGS="-Wl,-z,max-page-size=16384,-z,common-page-size=16384"
+          export GOCACHE=/tmp/go-cache
+          gomobile bind -v -target=android/arm,android/arm64 -tags=PSIPHON_ENABLE_INPROXY -ldflags="$LDFLAGS" -o psi.aar github.com/Psiphon-Labs/psiphon-tunnel-core/MobileLibrary/psi
+
+      - name: Post-process AAR
+        working-directory: ${{ runner.temp }}/gopath/src/github.com/Psiphon-Labs/psiphon-tunnel-core/MobileLibrary/Android
+        run: |
+          mkdir -p aar_tmp
+          cd aar_tmp
+          unzip -o ../psi.aar
+          cp ../PsiphonTunnel/AndroidManifest.xml .
+          mkdir -p res/xml
+          cp ../PsiphonTunnel/ca_psiphon_psiphontunnel_backup_rules.xml res/xml/
+          mkdir -p compiled_classes
+          javac -source 1.8 -target 1.8 -bootclasspath "$ANDROID_HOME/platforms/android-30/android.jar" -classpath classes.jar -d compiled_classes ../PsiphonTunnel/PsiphonTunnel.java
+          if [ -n "$(find compiled_classes -type f -print -quit)" ]; then
+            cd compiled_classes
+            jar uf ../classes.jar .
+            cd ..
+          fi
+          printf '%s\n' '-keep class ca.psiphon.** { *; }' '-keep class psi.** { *; }' >> proguard.txt
+          zip -qr ../ca.psiphon.aar .
+          cd ..
+          rm -rf aar_tmp psi.aar
+
+      - name: Upload AAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-tunnel-aar
+          path: ${{ runner.temp }}/gopath/src/github.com/Psiphon-Labs/psiphon-tunnel-core/MobileLibrary/Android/ca.psiphon.aar
+          retention-days: 1
+
+  build-debug:
+    name: Build and upload Debug APK
+    needs: build-aar
+    runs-on: ubuntu-latest
+    container:
+      image: cimg/android:2024.01.1-ndk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download AAR
+        uses: actions/download-artifact@v4
+        with:
+          name: debug-tunnel-aar
+          path: app/libs/
+
+      - name: Install dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq libtinfo5 python3-pip
+
+      - name: Download GeoLite2 database
+        env:
+          MAXMIND_LICENSE_KEY: ${{ secrets.MAXMIND_LICENSE_KEY }}
+        run: |
+          test -n "$MAXMIND_LICENSE_KEY" || { echo "::error::MAXMIND_LICENSE_KEY secret is missing"; exit 1; }
+          curl -fsSL "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=$MAXMIND_LICENSE_KEY&suffix=tar.gz" | tar xz --strip-components=1 --wildcards '*/GeoLite2-Country.mmdb'
+          mkdir -p app/src/main/assets
+          mv GeoLite2-Country.mmdb app/src/main/assets/GeoLite2-Country.mmdb
+
+      - name: Fetch optional extra entries
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: shirokhorshid/shirokhorshid-data
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: extra-data
+
+      - name: Fetch server entries
+        env:
+          FETCH_SCRIPT: ${{ secrets.FETCH_SERVER_LIST_SCRIPT }}
+          PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY }}
+          PSIPHON_REMOTE_SERVER_LIST_URLS_JSON: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_URLS_JSON }}
+        run: |
+          test -n "$FETCH_SCRIPT" || { echo "::error::FETCH_SERVER_LIST_SCRIPT secret is missing"; exit 1; }
+          pip3 install --quiet cryptography
+          printf '%s\n' "$FETCH_SCRIPT" > fetch_server_list.py
+          SERVER_ENTRIES_OUTPUT=server_entries.fetched.txt python3 fetch_server_list.py
+          rm -f fetch_server_list.py
+          test -s server_entries.fetched.txt || { echo "::error::No live server entries were fetched"; exit 1; }
+          EXTRA=""
+          for f in extra-data/extra_1.txt extra-data/extra_2.txt; do
+            [ ! -s "$f" ] || EXTRA="$EXTRA $f"
+          done
+          # shellcheck disable=SC2086
+          cat server_entries.fetched.txt $EXTRA | awk '!seen[$0]++' > server_entries.txt
+          echo "Fetched $(wc -l < server_entries.txt) server entries"
+
+      - name: Create temporary signing config for Gradle
+        run: |
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug-ci.keystore" -storepass android -keypass android -alias debug-ci -dname "CN=CI Debug, OU=Build, O=iran vpn, C=DE" -keyalg RSA -keysize 2048 -validity 3650
+          {
+            echo "STORE_FILE=$RUNNER_TEMP/debug-ci.keystore"
+            echo "STORE_PASSWORD=android"
+            echo "KEY_ALIAS=debug-ci"
+            echo "KEY_PASSWORD=android"
+          } > signing.properties
+
+      - name: Build native library
+        run: |
+          if [ -s .native/jndcrash-release.aar ]; then
+            echo "Native library already present"
+          else
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;23.1.7779620" "cmake;3.22.1" >/dev/null
+            ANDROID_NDK_HOME="$ANDROID_HOME/ndk/23.1.7779620" ./scripts/build-jndcrash-aar.sh
+          fi
+
+      - name: Build Debug APK
+        env:
+          PSIPHON_PROPAGATION_CHANNEL_ID: ${{ secrets.PSIPHON_PROPAGATION_CHANNEL_ID }}
+          PSIPHON_SPONSOR_ID: ${{ secrets.PSIPHON_SPONSOR_ID }}
+          PSIPHON_CLIENT_VERSION: ${{ secrets.PSIPHON_CLIENT_VERSION }}
+          PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY }}
+          PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY: ${{ secrets.PSIPHON_SERVER_ENTRY_SIGNATURE_PUBLIC_KEY }}
+          PSIPHON_SERVER_ENTRY_EXCHANGE_OBFUSCATION_KEY: ${{ secrets.PSIPHON_SERVER_ENTRY_EXCHANGE_OBFUSCATION_KEY }}
+          PSIPHON_REMOTE_SERVER_LIST_URLS_JSON: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_URLS_JSON }}
+          PSIPHON_OBFUSCATED_SERVER_LIST_ROOT_URLS_JSON: ${{ secrets.PSIPHON_OBFUSCATED_SERVER_LIST_ROOT_URLS_JSON }}
+          PSIPHON_FEEDBACK_ENCRYPTION_PUBLIC_KEY: ${{ secrets.PSIPHON_FEEDBACK_ENCRYPTION_PUBLIC_KEY }}
+          PSIPHON_FEEDBACK_UPLOAD_URLS_JSON: ${{ secrets.PSIPHON_FEEDBACK_UPLOAD_URLS_JSON }}
+          PSIPHON_INFO_LINK_URL: ${{ secrets.PSIPHON_INFO_LINK_URL }}
+          PSIPHON_GET_NEW_VERSION_URL: ${{ secrets.PSIPHON_GET_NEW_VERSION_URL }}
+          PSIPHON_GET_NEW_VERSION_EMAIL: ${{ secrets.PSIPHON_GET_NEW_VERSION_EMAIL }}
+          PSIPHON_FAQ_URL: ${{ secrets.PSIPHON_FAQ_URL }}
+          PSIPHON_DATA_COLLECTION_INFO_URL: ${{ secrets.PSIPHON_DATA_COLLECTION_INFO_URL }}
+          PSIPHON_CONDUIT_COMPARTMENT_ID: ${{ secrets.PSIPHON_CONDUIT_COMPARTMENT_ID }}
+        run: |
+          test -n "$PSIPHON_PROPAGATION_CHANNEL_ID" || { echo "::error::PSIPHON_PROPAGATION_CHANNEL_ID secret is missing"; exit 1; }
+          test -n "$PSIPHON_SPONSOR_ID" || { echo "::error::PSIPHON_SPONSOR_ID secret is missing"; exit 1; }
+          export PSIPHON_EMBEDDED_SERVER_LIST_FILE=server_entries.txt
+          export APP_VERSION_RUN="$GITHUB_RUN_NUMBER"
+          export APP_VERSION_NAME="$(date -u +%Y.%m.%d)"
+          ./gradlew --no-daemon --stacktrace clean assembleDebug
+
+      - name: Verify APK exists
+        run: |
+          APK="app/build/outputs/apk/debug/iran-vpn-debug.apk"
+          test -s "$APK" || { echo "::error::Expected Debug APK not found: $APK"; find app/build/outputs/apk -maxdepth 3 -type f -print || true; exit 1; }
+          ls -lh "$APK"
+
+      - name: Remove temporary secrets
+        if: always()
+        run: |
+          rm -f signing.properties "$RUNNER_TEMP/debug-ci.keystore" server_entries.txt server_entries.fetched.txt
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: iran-vpn-debug
+          path: app/build/outputs/apk/debug/iran-vpn-debug.apk
+          if-no-files-found: error
+          retention-days: 14
